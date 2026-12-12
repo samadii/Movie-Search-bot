@@ -2,7 +2,7 @@ import logging
 import asyncio
 from pyrogram import Client, filters
 from pyrogram.errors import FloodWait
-from info import ADMINS
+from info import ADMINS, SEARCH_FILE_TYPES
 import os
 from utils import save_file
 import pyromod.listen
@@ -51,12 +51,21 @@ async def index_files(bot, message):
                         print(e)
                         pass
                     try:
-                        for file_type in ("document", "video", "audio"):
+                        for file_type in SEARCH_FILE_TYPES:
                             media = getattr(message, file_type, None)
                             if media is not None:
                                 break
-                            else:
-                                continue
+                        else:
+                            media = None
+                        if media is None:
+                            current += 1
+                            nyav += 1
+                            if nyav == 20:
+                                await msg.edit_text(f"Total messages fetched: {current}\nTotal messages saved: {total_files}")
+                                nyav = 0
+                            if current == total:
+                                break
+                            continue
                         media.file_type = file_type
                         media.caption = message.caption
                         await save_file(media)
