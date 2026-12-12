@@ -1,6 +1,10 @@
 import logging
 from pyrogram import Client, emoji, filters
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InlineQueryResultCachedDocument
+from pyrogram.types import (
+    InlineKeyboardButton, InlineKeyboardMarkup,
+    InlineQueryResultCachedDocument, InlineQueryResultCachedVideo,
+    InlineQueryResultCachedAudio,
+)
 
 from utils import get_search_results, is_subscribed
 from info import CACHE_TIME, AUTH_USERS, AUTH_CHANNEL, CUSTOM_FILE_CAPTION
@@ -48,13 +52,29 @@ async def answer(bot, query):
                 f_caption=f_caption
         if f_caption is None:
             f_caption = f"{file.file_name}"
-        results.append(
-            InlineQueryResultCachedDocument(
+        result_args = {
+            'caption': f_caption,
+            'description': f'Size: {get_size(file.file_size)}\\nType: {file.file_type}',
+            'reply_markup': reply_markup,
+        }
+        if file.file_type == 'video':
+            result = InlineQueryResultCachedVideo(
+                video_file_id=file.file_id,
+                title=file.file_name,
+                **result_args,
+            )
+        elif file.file_type == 'audio':
+            result = InlineQueryResultCachedAudio(
+                audio_file_id=file.file_id,
+                **result_args,
+            )
+        else:
+            result = InlineQueryResultCachedDocument(
                 title=file.file_name,
                 document_file_id=file.file_id,
-                caption=f_caption,
-                description=f'Size: {get_size(file.file_size)}\nType: {file.file_type}',
-                reply_markup=reply_markup))
+                **result_args,
+            )
+        results.append(result)
 
     if results:
         switch_pm_text = f"{emoji.FILE_FOLDER} Results"
