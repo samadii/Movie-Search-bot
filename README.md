@@ -106,6 +106,7 @@ total - Show total of saved files
 delete - Delete file from database
 index - Index all files from channel.
 logger - Get log file
+broadcast - Send a message to all users who have started the bot.
 ```
 
 ## Tips
