@@ -12,7 +12,7 @@ from helper_funcs.help_Nekmo_ffmpeg import take_screen_shot
 import time
 from pyrogram.types import InputMediaPhoto
 import shutil
-from helper_funcs.help_Nekmo_ffmpeg import generate_screen_shots
+from helper_funcs.help_Nekmo_ffmpeg import generate_screen_shots, add_ffmpeg_paths_once
 
 class Config(object):
     DOWNLOAD_LOCATION = "./DOWNLOADS"
@@ -248,6 +248,7 @@ async def generatescreenshots(bot, update):
             tmp_directory_for_each_user = Config.DOWNLOAD_LOCATION + "/" + str(update.from_user.id)
             if not os.path.isdir(tmp_directory_for_each_user):
                 os.makedirs(tmp_directory_for_each_user)
+            add_ffmpeg_paths_once()
             images = await generate_screen_shots(
                 the_real_download_location,
                 tmp_directory_for_each_user,
