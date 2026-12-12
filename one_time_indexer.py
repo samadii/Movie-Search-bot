@@ -7,7 +7,7 @@ logging.getLogger().setLevel(logging.WARNING)
 
 import asyncio
 from pyrogram import Client
-from info import SESSION, USERBOT_STRING_SESSION, API_ID, API_HASH, BOT_TOKEN, CHANNELS
+from info import SESSION, USERBOT_STRING_SESSION, API_ID, API_HASH, BOT_TOKEN, CHANNELS, SEARCH_FILE_TYPES
 from utils import save_file
 
 
@@ -24,7 +24,7 @@ async def main():
         for channel in CHANNELS:
             async for user_message in user_bot.get_chat_history(channel):
                 message = await bot.get_messages(channel, user_message.id, replies=0)
-                for file_type in ("document", "video", "audio"):
+                for file_type in SEARCH_FILE_TYPES:
                     media = getattr(message, file_type, None)
                     if media is not None:
                         break
