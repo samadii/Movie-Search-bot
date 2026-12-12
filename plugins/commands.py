@@ -221,13 +221,24 @@ async def bot_info(bot, message):
 
 @Client.on_message(filters.command("ss"))
 async def generatescreenshots(bot, update):
-    if update.reply_to_message is not None:
-        download_location = Config.DOWNLOAD_LOCATION + "/"
-        a = await bot.send_message(
+    if update.reply_to_message is None:
+        await bot.send_message(
             chat_id=update.chat.id,
-            text=Translation.DOWNLOAD_START,
+            text=Translation.REPLY_TO_DOC_FOR_SCSS,
             reply_to_message_id=update.id
         )
+        return
+
+    download_location = Config.DOWNLOAD_LOCATION + "/"
+    tmp_directory_for_each_user = Config.DOWNLOAD_LOCATION + "/" + str(update.from_user.id)
+    the_real_download_location = None
+    a = await bot.send_message(
+        chat_id=update.chat.id,
+        text=Translation.DOWNLOAD_START,
+        reply_to_message_id=update.id
+    )
+
+    try:
         c_time = time.time()
         the_real_download_location = await bot.download_media(
             message=update.reply_to_message,
@@ -239,73 +250,75 @@ async def generatescreenshots(bot, update):
                 c_time
             )
         )
-        if the_real_download_location is not None:
-            await bot.edit_message_text(
-                text="File succesfully downloaded.\nNow taking screenshots",
+        if the_real_download_location is None:
+            await a.edit_text("Download failed. Please try again.")
+            return
+
+        await a.edit_text(
+            "File successfully downloaded.\nNow taking screenshots"
+        )
+        os.makedirs(tmp_directory_for_each_user, exist_ok=True)
+        add_ffmpeg_paths_once()
+        images = await generate_screen_shots(
+            the_real_download_location,
+            tmp_directory_for_each_user,
+            False,
+            None,
+            5,
+            9
+        )
+
+        media_album_p = []
+        caption = "Made With Love **Movie Search Bot**"
+        if images:
+            for image in images:
+                if os.path.exists(image):
+                    media_album_p.append(
+                        InputMediaPhoto(
+                            media=image,
+                            caption=caption if not media_album_p else None
+                        )
+                    )
+
+        if not media_album_p:
+            await a.edit_text("No screenshots could be generated for this file.")
+            return
+
+        await a.edit_text(Translation.UPLOAD_START)
+        if len(media_album_p) == 1:
+            photo = media_album_p[0]
+            await bot.send_photo(
                 chat_id=update.chat.id,
-                message_id=a.id
+                photo=photo.media,
+                caption=photo.caption,
+                reply_to_message_id=update.reply_to_message.id
             )
-            tmp_directory_for_each_user = Config.DOWNLOAD_LOCATION + "/" + str(update.from_user.id)
-            if not os.path.isdir(tmp_directory_for_each_user):
-                os.makedirs(tmp_directory_for_each_user)
-            add_ffmpeg_paths_once()
-            images = await generate_screen_shots(
-                the_real_download_location,
-                tmp_directory_for_each_user,
-                False,
-                None,
-                5,
-                9
-            )
-            await bot.edit_message_text(
-                text=Translation.UPLOAD_START,
-                chat_id=update.chat.id,
-                message_id=a.id
-            )
-            media_album_p = []
-            if images is not None:
-                i = 0
-                caption = "Made With Love **Movie Search Bot**"
-                for image in images:
-                    if os.path.exists(image):
-                        if i == 0:
-                            media_album_p.append(
-                                InputMediaPhoto(
-                                    media=image,
-                                    caption=caption
-                                )
-                            )
-                        else:
-                            media_album_p.append(
-                                InputMediaPhoto(
-                                    media=image
-                                )
-                            )
-                        i = i + 1
+        else:
             await bot.send_media_group(
                 chat_id=update.chat.id,
                 disable_notification=False,
-                reply_to_message_id=a.id,
+                reply_to_message_id=update.reply_to_message.id,
                 media=media_album_p
             )
-            #
-            try:
+
+        await a.edit_text(
+            Translation.AFTER_SUCCESSFUL_UPLOAD_MSG,
+            disable_web_page_preview=True
+        )
+    except Exception as e:
+        logger.exception("Failed to generate or upload screenshots")
+        try:
+            await a.edit_text(f"Screenshot generation or upload failed: {e}")
+        except Exception:
+            logger.exception("Failed to update /ss status message")
+    finally:
+        try:
+            if os.path.isdir(tmp_directory_for_each_user):
                 shutil.rmtree(tmp_directory_for_each_user)
+            if the_real_download_location and os.path.exists(the_real_download_location):
                 os.remove(the_real_download_location)
-            except:
-                pass
-            await bot.edit_message_text(
-                text=Translation.AFTER_SUCCESSFUL_UPLOAD_MSG,
-                chat_id=update.chat.id,
-                message_id=a.id,
-                disable_web_page_preview=True
-            )
-    else:
-        await bot.send_message(
-            chat_id=update.chat.id,
-            text=Translation.REPLY_TO_DOC_FOR_SCSS,
-            reply_to_message_id=update.id
-        ) 
+        except Exception:
+            logger.exception("Failed to clean up /ss temporary files")
 
 
 @Client.on_message(filters.command('broadcast') & filters.user(ADMINS))
