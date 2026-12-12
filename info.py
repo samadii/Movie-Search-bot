@@ -1,17 +1,38 @@
 import re
 from os import environ
 
-id_pattern = re.compile(r'^.\d+$')
+id_pattern = re.compile(r'^-?\d+$')
 
 # Bot information
 SESSION = environ.get('SESSION', 'Media_search')
 API_ID = int(environ['API_ID'])
 API_HASH = environ['API_HASH']
 BOT_TOKEN = environ['BOT_TOKEN']
+USERBOT_STRING_SESSION = environ.get('USERBOT_STRING_SESSION', '')
 
 # Bot settings
 CACHE_TIME = int(environ.get('CACHE_TIME', 300))
-USE_CAPTION_FILTER = bool(environ.get('USE_CAPTION_FILTER', False))
+USE_CAPTION_FILTER = environ.get('USE_CAPTION_FILTER', 'False').strip().lower() in ('1', 'true', 'yes', 'on')
+
+# Allowed media types: video (videos + video documents), audio, document, or all.
+SEARCH_MEDIA_TYPE = environ.get('SEARCH_MEDIA_TYPE', 'video').strip().lower()
+if SEARCH_MEDIA_TYPE not in ('video', 'audio', 'document', 'all'):
+    raise ValueError('SEARCH_MEDIA_TYPE must be one of: video, audio, document, all')
+SEARCH_FILE_TYPES = {
+    'video': ('video', 'document'),
+    'audio': ('audio',),
+    'document': ('document',),
+    'all': ('video', 'document', 'audio'),
+}[SEARCH_MEDIA_TYPE]
+
+
+def is_allowed_media(file_type, media):
+    if file_type not in SEARCH_FILE_TYPES:
+        return False
+    if SEARCH_MEDIA_TYPE == 'video' and file_type == 'document':
+        return (getattr(media, 'mime_type', None) or '').lower().startswith('video/')
+    return True
+
 
 # Admins, Channels & Users
 ADMINS = [int(admin) if id_pattern.search(admin) else admin for admin in environ['ADMINS'].split()]
@@ -23,14 +44,36 @@ AUTH_CHANNEL = int(auth_channel) if auth_channel and id_pattern.search(auth_chan
 AUTH_GROUPS = [int(admin) for admin in environ.get("AUTH_GROUPS", "").split()]
 
 # MongoDB information
-DATABASE_URI = environ['DATABASE_URI']
-DATABASE_NAME = environ['DATABASE_NAME']
+# MongoDB is optional. When DATABASE_URI is empty or missing, SQLite is used.
+DATABASE_URI = environ.get('DATABASE_URI', '').strip() or None
+DATABASE_NAME = environ.get('DATABASE_NAME', 'MovieSearch')
 COLLECTION_NAME = environ.get('COLLECTION_NAME', 'Telegram_files')
+DB_PATH = environ.get('DB_PATH') or 'data/movie_search.sqlite3'
 
 # Messages
 default_start_msg = """
-**Hi, I'm Media Search Bot or ypu can call me as Auto-Filter Bot**
-Here you can search files in Inline mode as well as PM, Use the below buttons to search files or send me the name of file to search.
+Hello! 👋
+Welcome to the Movie & File Search Bot.
+
+🔎 **How to Search**
+• Send the name of the movie or file you are looking for.
+• Use the buttons below or Telegram's inline mode to search inline.
+• Tap a result to get the corresponding file.
+
+📌 **General Commands**
+/start - Show this help message
+/about - Show information about the bot and related links
+/ss - Generate a screenshot from a video file. Reply to a video message with this command.
+
+🛠 **Admin Commands**
+/index or /indexfiles - Index files from a channel into the database. After running the command, forward the channel's latest message (do not copy it).
+/total - Show the number of files stored in the database
+/channel - Show the list of indexed channels and groups
+/delete - Delete a file from the database. Reply to the message containing that file with this command.
+/logger - Get the bot's log file
+/broadcast - Send a message to all users who have started the bot. Reply to the message you want to broadcast with this command.
+
+💡 To search, simply send the movie or file name. No separate search command is needed.
 """
 START_MSG = environ.get('START_MSG', default_start_msg)
 

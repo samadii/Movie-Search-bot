@@ -144,3 +144,9 @@ dmypy.json
 # Cython debug symbols
 cython_debug/
 config.py
+
+# SQLite database files (keep runtime data out of Git)
+data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

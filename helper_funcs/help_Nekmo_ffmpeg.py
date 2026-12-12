@@ -11,6 +11,17 @@ from hachoir.metadata import extractMetadata
 from hachoir.parser import createParser
 
 
+_ffmpeg_paths_added = False
+
+
+def add_ffmpeg_paths_once():
+    global _ffmpeg_paths_added
+    if not _ffmpeg_paths_added:
+        import static_ffmpeg
+        static_ffmpeg.add_paths()
+        _ffmpeg_paths_added = True
+
+
 async def place_water_mark(input_file, output_file, water_mark_file):
     watermarked_file = output_file + ".watermark.png"
     metadata = extractMetadata(createParser(input_file))

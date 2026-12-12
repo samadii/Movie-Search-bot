@@ -2,7 +2,7 @@ import logging
 import asyncio
 from pyrogram import Client, filters
 from pyrogram.errors import FloodWait
-from info import ADMINS
+from info import ADMINS, SEARCH_FILE_TYPES, is_allowed_media
 import os
 from utils import save_file
 import pyromod.listen
@@ -41,7 +41,7 @@ async def index_files(bot, message):
                     try:
                         message = await bot.get_messages(chat_id=chat_id, message_ids=current, replies=0)
                     except FloodWait as e:
-                        await asyncio.sleep(e.x)
+                        await asyncio.sleep(e.value)
                         message = await bot.get_messages(
                             chat_id,
                             current,
@@ -51,12 +51,21 @@ async def index_files(bot, message):
                         print(e)
                         pass
                     try:
-                        for file_type in ("document", "video", "audio"):
+                        for file_type in SEARCH_FILE_TYPES:
                             media = getattr(message, file_type, None)
-                            if media is not None:
+                            if media is not None and is_allowed_media(file_type, media):
                                 break
-                            else:
-                                continue
+                        else:
+                            media = None
+                        if media is None:
+                            current += 1
+                            nyav += 1
+                            if nyav == 20:
+                                await msg.edit_text(f"Total messages fetched: {current}\nTotal messages saved: {total_files}")
+                                nyav = 0
+                            if current == total:
+                                break
+                            continue
                         media.file_type = file_type
                         media.caption = message.caption
                         await save_file(media)
@@ -67,7 +76,7 @@ async def index_files(bot, message):
                     current+=1
                     nyav+=1
                     if nyav == 20:
-                        await msg.edit(f"Total messages fetched: {current}\nTotal messages saved: {total_files}")
+                        await msg.edit_text(f"Total messages fetched: {current}\nTotal messages saved: {total_files}")
                         nyav -= 20
                     if current == total:
                         break
@@ -75,6 +84,6 @@ async def index_files(bot, message):
                         continue
             except Exception as e:
                 logger.exception(e)
-                await msg.edit(f'Error: {e}')
+                await msg.edit_text(f'Error: {e}')
             else:
-                await msg.edit(f'Total {total_files} Saved To DataBase!')
+                await msg.edit_text(f'Total {total_files} Saved To DataBase!')
