@@ -1,7 +1,7 @@
 import re
 from os import environ
 
-id_pattern = re.compile(r'^.\d+$')
+id_pattern = re.compile(r'^.\\d+$')
 
 # Bot information
 SESSION = environ.get('SESSION', 'Media_search')
@@ -43,28 +43,28 @@ DB_PATH = environ.get('DB_PATH') or 'data/movie_search.sqlite3'
 
 # Messages
 default_start_msg = """
-سلام! 👋
-به ربات جست‌وجوی فایل و فیلم خوش آمدید.
+Hello! 👋
+Welcome to the Movie & File Search Bot.
 
-🔎 **روش جست‌وجو**
-• نام فیلم یا فایل موردنظر را همین‌جا ارسال کنید.
-• برای جست‌وجوی Inline، از دکمه‌های پایین یا حالت Inline تلگرام استفاده کنید.
-• می‌توانید برای دریافت فایل، روی نتیجه موردنظر بزنید.
+🔎 **How to Search**
+• Send the name of the movie or file you are looking for.
+• Use the buttons below or Telegram's inline mode to search inline.
+• Tap a result to get the corresponding file.
 
-📌 **دستورات عمومی**
-/start - نمایش پیام راهنما
-/about - نمایش اطلاعات ربات و لینک‌های مرتبط
-/ss - ساخت اسکرین‌شات از فایل ویدیویی؛ این دستور را در پاسخ به پیام فایل ارسال کنید.
+📌 **General Commands**
+/start - Show this help message
+/about - Show information about the bot and related links
+/ss - Generate a screenshot from a video file. Reply to a video message with this command.
 
-🛠 **دستورات مخصوص ادمین**
-/index یا /indexfiles - ایندکس‌کردن فایل‌های یک کانال در دیتابیس؛ پس از اجرای دستور، آخرین پیام کانال را به‌صورت Forward (نه Copy) ارسال کنید.
-/total - نمایش تعداد فایل‌های ذخیره‌شده در دیتابیس
-/channel - نمایش فهرست کانال‌ها و گروه‌های ایندکس‌شده
-/delete - حذف فایل از دیتابیس؛ دستور را در پاسخ به پیام همان فایل ارسال کنید.
-/logger - دریافت فایل گزارش ربات
-/broadcast - ارسال یک پیام برای تمام کاربرانی که ربات را Start کرده‌اند؛ دستور را در پاسخ به پیام موردنظر ارسال کنید.
+🛠 **Admin Commands**
+/index or /indexfiles - Index files from a channel into the database. After running the command, forward the channel's latest message (do not copy it).
+/total - Show the number of files stored in the database
+/channel - Show the list of indexed channels and groups
+/delete - Delete a file from the database. Reply to the message containing that file with this command.
+/logger - Get the bot's log file
+/broadcast - Send a message to all users who have started the bot. Reply to the message you want to broadcast with this command.
 
-💡 برای جست‌وجو کافی است نام فیلم یا فایل را ارسال کنید؛ نیازی به دستور جداگانه نیست.
+💡 To search, simply send the movie or file name. No separate search command is needed.
 """
 START_MSG = environ.get('START_MSG', default_start_msg)
 
