@@ -99,6 +99,11 @@ class _MediaCollection:
 class Media:
     collection = _MediaCollection()
 
+    @classmethod
+    async def ensure_indexes(cls):
+        # SQLite tables and indexes are created by _initialize() at module import.
+        return None
+
     def __init__(self, file_id, file_ref=None, file_name=None, file_size=0,
                  file_type=None, mime_type=None, caption=None, **kwargs):
         self.file_id = file_id
