@@ -223,3 +223,13 @@ async def get_all(list):
         year=y.get("Year")[:4]
         id=y.get("imdbID")
         await save_poster(id, v, year, poster)
+
+
+async def add_user(user_id):
+    """Remember a user who started the bot, for /broadcast"""
+    await db['Users'].update_one({'_id': user_id}, {'$set': {'_id': user_id}}, upsert=True)
+
+
+async def get_all_users():
+    """Return ids of all users who started the bot"""
+    return [u['_id'] async for u in db['Users'].find({})]
