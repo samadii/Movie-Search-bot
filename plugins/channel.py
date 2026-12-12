@@ -2,12 +2,7 @@ from pyrogram import Client, filters
 from utils import save_file
 from info import CHANNELS, SEARCH_FILE_TYPES
 
-media_filters = {
-    'document': filters.document,
-    'video': filters.video,
-    'audio': filters.audio,
-}
-media_filter = filters.create(lambda _, message: any(
+media_filter = filters.create(lambda _, __, message: any(
     getattr(message, file_type, None) is not None for file_type in SEARCH_FILE_TYPES
 ))
 
