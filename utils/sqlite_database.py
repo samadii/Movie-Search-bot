@@ -11,7 +11,7 @@ import json
 from pyrogram.errors import UserNotParticipant
 
 from .helpers import unpack_new_file_id
-from info import DB_PATH, USE_CAPTION_FILTER, AUTH_CHANNEL, API_KEY, SEARCH_FILE_TYPES
+from info import DB_PATH, USE_CAPTION_FILTER, AUTH_CHANNEL, API_KEY, SEARCH_FILE_TYPES, SEARCH_MEDIA_TYPE
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -236,6 +236,8 @@ async def _search_media(regex, file_type=None, max_results=None, offset=0, capti
         else:
             clauses.append("file_type = ?")
             values.append(file_type)
+    if SEARCH_MEDIA_TYPE == 'video' and (not file_type or (isinstance(file_type, (list, tuple, set)) and 'document' in file_type) or file_type == 'document'):
+        clauses.append("(file_type != 'document' OR mime_type LIKE 'video/%')")
     sql = "SELECT * FROM media WHERE " + " AND ".join(clauses) + " ORDER BY rowid DESC"
     if max_results is not None:
         sql += " LIMIT ? OFFSET ?"
@@ -268,6 +270,8 @@ async def get_search_results(query, file_type=None, max_results=10, offset=0):
         return [], ''
     where += " AND file_type IN ({})".format(','.join('?' for _ in allowed_types))
     values.extend(allowed_types)
+    if SEARCH_MEDIA_TYPE == 'video' and 'document' in allowed_types:
+        where += " AND (file_type != 'document' OR mime_type LIKE 'video/%')"
     with _connection() as connection:
         total = connection.execute("SELECT COUNT(*) FROM media WHERE " + where, values).fetchone()[0]
         rows = connection.execute(
