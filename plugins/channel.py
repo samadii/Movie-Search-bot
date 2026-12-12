@@ -1,9 +1,11 @@
 from pyrogram import Client, filters
 from utils import save_file
-from info import CHANNELS, SEARCH_FILE_TYPES
+from info import CHANNELS, SEARCH_FILE_TYPES, is_allowed_media
 
 media_filter = filters.create(lambda _, __, message: any(
-    getattr(message, file_type, None) is not None for file_type in SEARCH_FILE_TYPES
+    is_allowed_media(file_type, getattr(message, file_type))
+    for file_type in SEARCH_FILE_TYPES
+    if getattr(message, file_type, None) is not None
 ))
 
 
@@ -12,7 +14,7 @@ async def media(bot, message):
     """Media Handler"""
     for file_type in SEARCH_FILE_TYPES:
         media = getattr(message, file_type, None)
-        if media is not None:
+        if media is not None and is_allowed_media(file_type, media):
             break
     else:
         return
