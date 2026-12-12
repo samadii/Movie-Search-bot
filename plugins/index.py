@@ -2,7 +2,7 @@ import logging
 import asyncio
 from pyrogram import Client, filters
 from pyrogram.errors import FloodWait
-from info import ADMINS, SEARCH_FILE_TYPES
+from info import ADMINS, SEARCH_FILE_TYPES, is_allowed_media
 import os
 from utils import save_file
 import pyromod.listen
@@ -53,7 +53,7 @@ async def index_files(bot, message):
                     try:
                         for file_type in SEARCH_FILE_TYPES:
                             media = getattr(message, file_type, None)
-                            if media is not None:
+                            if media is not None and is_allowed_media(file_type, media):
                                 break
                         else:
                             media = None
