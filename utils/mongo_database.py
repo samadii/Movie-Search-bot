@@ -10,7 +10,7 @@ import PTN
 import requests
 import json
 from .helpers import unpack_new_file_id
-from info import DATABASE_URI, DATABASE_NAME, COLLECTION_NAME, USE_CAPTION_FILTER, AUTH_CHANNEL, API_KEY, SEARCH_FILE_TYPES
+from info import DATABASE_URI, DATABASE_NAME, COLLECTION_NAME, USE_CAPTION_FILTER, AUTH_CHANNEL, API_KEY, SEARCH_FILE_TYPES, SEARCH_MEDIA_TYPE
 DATABASE_URI_2=os.environ.get('DATABASE_URI_2', DATABASE_URI)
 DATABASE_NAME_2=os.environ.get('DATABASE_NAME_2', DATABASE_NAME)
 COLLECTION_NAME_2="Posters"
@@ -103,6 +103,11 @@ async def get_search_results(query, file_type=None, max_results=10, offset=0):
     if not allowed_types:
         return [], ''
     filter['file_type'] = {'$in': allowed_types}
+    if SEARCH_MEDIA_TYPE == 'video' and 'document' in allowed_types:
+        filter['$and'] = [{'$or': [
+            {'file_type': {'$ne': 'document'}},
+            {'mime_type': re.compile(r'^video/', flags=re.IGNORECASE)}
+        ]}]
     total_results = await Media.count_documents(filter)
     next_offset = offset + max_results
     if next_offset > total_results:
@@ -126,6 +131,11 @@ async def get_filter_results(query):
     except:
         return []
     filter = {'file_name': regex, 'file_type': {'$in': list(SEARCH_FILE_TYPES)}}
+    if SEARCH_MEDIA_TYPE == 'video':
+        filter['$and'] = [{'$or': [
+            {'file_type': {'$ne': 'document'}},
+            {'mime_type': re.compile(r'^video/', flags=re.IGNORECASE)}
+        ]}]
     total_results = await Media.count_documents(filter)
     cursor = Media.find(filter)
     cursor.sort('$natural', -1)
