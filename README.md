@@ -54,7 +54,26 @@ Example: `<b>Join [XTZ Bots](https://t.me/subin_works) for more useful bots</b>\
 * `USE_CAPTION_FILTER`: Whether bot should use captions to improve search results. (True/False)
 * `AUTH_USERS`: Username or ID of users to give access of inline search. Separate multiple users by space. Leave it empty if you don't want to restrict bot usage.
 * `AUTH_CHANNEL`: ID of channel. Without subscribing this channel users cannot use bot.
-* `START_MSG`: Welcome message for start command.
+* `START_MSG`: Welcome message for start command.\n* `USERBOT_STRING_SESSION`: Optional Telegram user session string for indexing older channel messages.
+
+
+## Optional Userbot Indexing
+
+The bot can also scan older messages in a channel or group through a Telegram user session. This is optional; the normal bot indexing and the existing custom features do not require it.
+
+1. Set the `USERBOT_STRING_SESSION` environment variable. You can generate a session string by running:
+   ```bash
+   python3 generate_session_string.py
+   ```
+2. Start the bot and send one of these commands as an admin:
+   - `/index CHANNEL_ID_OR_USERNAME`
+   - `/indexfiles CHANNEL_ID_OR_USERNAME`
+3. To run the standalone indexer for every channel listed in `CHANNELS`, run:
+   ```bash
+   python3 one_time_indexer.py
+   ```
+
+Keep the user session string private. Anyone who obtains it may be able to access the associated Telegram account.
 
 ## Note
 * Currently [API used](http://www.omdbapi.com) here is allowing 1000 requests per day. [You may not get posters if its crossed](https://t.me/ThankTelegram/910168). 
