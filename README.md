@@ -54,7 +54,8 @@ Example: `<b>Join [XTZ Bots](https://t.me/subin_works) for more useful bots</b>\
 * `USE_CAPTION_FILTER`: Whether bot should use captions to improve search results. (True/False)
 * `AUTH_USERS`: Username or ID of users to give access of inline search. Separate multiple users by space. Leave it empty if you don't want to restrict bot usage.
 * `AUTH_CHANNEL`: ID of channel. Without subscribing this channel users cannot use bot.
-* `START_MSG`: Welcome message for start command.\n* `USERBOT_STRING_SESSION`: Optional Telegram user session string for indexing older channel messages.
+* `START_MSG`: Welcome message for start command.
+* `USERBOT_STRING_SESSION`: Optional Telegram user session string for indexing older channel messages.
 
 
 ## Optional Userbot Indexing
