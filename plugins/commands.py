@@ -308,7 +308,7 @@ async def generatescreenshots(bot, update):
     except Exception as e:
         logger.exception("Failed to generate or upload screenshots")
         try:
-            await a.edit_text(f"Screenshot generation or upload failed: {e}")
+            await a.edit_text("Screenshot generation or upload failed. Please try again.")
         except Exception:
             logger.exception("Failed to update /ss status message")
     finally:
