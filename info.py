@@ -24,9 +24,11 @@ AUTH_CHANNEL = int(auth_channel) if auth_channel and id_pattern.search(auth_chan
 AUTH_GROUPS = [int(admin) for admin in environ.get("AUTH_GROUPS", "").split()]
 
 # MongoDB information
-DATABASE_URI = environ['DATABASE_URI']
-DATABASE_NAME = environ['DATABASE_NAME']
+# MongoDB is optional. When DATABASE_URI is empty or missing, SQLite is used.
+DATABASE_URI = environ.get('DATABASE_URI', '').strip() or None
+DATABASE_NAME = environ.get('DATABASE_NAME', 'MovieSearch')
 COLLECTION_NAME = environ.get('COLLECTION_NAME', 'Telegram_files')
+DB_PATH = environ.get('DB_PATH', 'data/movie_search.sqlite3')
 
 # Messages
 default_start_msg = """
