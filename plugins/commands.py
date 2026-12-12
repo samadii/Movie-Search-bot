@@ -336,4 +336,4 @@ async def broadcast(bot, message):
                 failed += 1
         except Exception:
             failed += 1
-    await msg.edit(f'Broadcast finished\\n\\nTotal users: {len(users)}\\nSent: {done}\\nFailed: {failed}')
+    await msg.edit(f'Broadcast finished\n\nTotal users: {len(users)}\nSent: {done}\nFailed: {failed}')
