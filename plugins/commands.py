@@ -160,10 +160,10 @@ async def total(bot, message):
     msg = await message.reply("Processing...⏳", quote=True)
     try:
         total = await Media.count_documents()
-        await msg.edit(f'📁 Saved files: {total}')
+        await msg.edit_text(f'📁 Saved files: {total}')
     except Exception as e:
         logger.exception('Failed to check total files')
-        await msg.edit(f'Error: {e}')
+        await msg.edit_text(f'Error: {e}')
 
 
 @Client.on_message(filters.command('logger') & filters.user(ADMINS))
@@ -191,7 +191,7 @@ async def delete(bot, message):
             media.file_type = file_type
             break
     else:
-        await msg.edit('This is not supported file format')
+        await msg.edit_text('This is not supported file format')
         return
 
     # Prefer the stored Telegram file id; fall back to the legacy metadata match.
@@ -205,9 +205,9 @@ async def delete(bot, message):
             'mime_type': media.mime_type
         })
     if result.deleted_count:
-        await msg.edit('File is successfully deleted from database')
+        await msg.edit_text('File is successfully deleted from database')
     else:
-        await msg.edit('File not found in database')
+        await msg.edit_text('File not found in database')
 @Client.on_message(filters.command('about'))
 async def bot_info(bot, message):
     buttons = [
@@ -332,4 +332,4 @@ async def broadcast(bot, message):
                 failed += 1
         except Exception:
             failed += 1
-    await msg.edit(f'Broadcast finished\n\nTotal users: {len(users)}\nSent: {done}\nFailed: {failed}')
+    await msg.edit_text(f'Broadcast finished\n\nTotal users: {len(users)}\nSent: {done}\nFailed: {failed}')
