@@ -7,7 +7,7 @@ logging.getLogger().setLevel(logging.WARNING)
 
 import asyncio
 from pyrogram import Client
-from info import SESSION, USERBOT_STRING_SESSION, API_ID, API_HASH, BOT_TOKEN, CHANNELS, SEARCH_FILE_TYPES
+from info import SESSION, USERBOT_STRING_SESSION, API_ID, API_HASH, BOT_TOKEN, CHANNELS, SEARCH_FILE_TYPES, is_allowed_media
 from utils import save_file
 
 
@@ -26,7 +26,7 @@ async def main():
                 message = await bot.get_messages(channel, user_message.id, replies=0)
                 for file_type in SEARCH_FILE_TYPES:
                     media = getattr(message, file_type, None)
-                    if media is not None:
+                    if media is not None and is_allowed_media(file_type, media):
                         break
                 else:
                     continue
