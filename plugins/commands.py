@@ -272,8 +272,7 @@ async def generatescreenshots(bot, update):
                             media_album_p.append(
                                 InputMediaPhoto(
                                     media=image,
-                                    caption=caption,
-                                    parse_mode="html"
+                                    caption=caption
                                 )
                             )
                         else:
