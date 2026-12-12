@@ -51,6 +51,6 @@ async def index_files(bot, message):
                             total_files += 1
             except Exception as e:
                 logger.exception(e)
-                await msg.edit(f'Error: {e}')
+                await msg.edit_text(f'Error: {e}')
             else:
-                await msg.edit(f'Total {total_files} checked!')
+                await msg.edit_text(f'Total {total_files} checked!')
