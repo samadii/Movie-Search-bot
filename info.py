@@ -25,6 +25,14 @@ SEARCH_FILE_TYPES = {
     'all': ('video', 'document', 'audio'),
 }[SEARCH_MEDIA_TYPE]
 
+
+def is_allowed_media(file_type, media):
+    if file_type not in SEARCH_FILE_TYPES:
+        return False
+    if SEARCH_MEDIA_TYPE == 'video' and file_type == 'document':
+        return (getattr(media, 'mime_type', None) or '').lower().startswith('video/')
+    return True
+
 # Admins, Channels & Users
 ADMINS = [int(admin) if id_pattern.search(admin) else admin for admin in environ['ADMINS'].split()]
 CHANNELS = [int(ch) if id_pattern.search(ch) else ch for ch in environ['CHANNELS'].split()]
