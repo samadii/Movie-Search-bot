@@ -66,7 +66,8 @@ async def answer(bot, query):
         elif file.file_type == 'audio':
             result = InlineQueryResultCachedAudio(
                 audio_file_id=file.file_id,
-                **result_args,
+                caption=f_caption,
+                reply_markup=reply_markup,
             )
         else:
             result = InlineQueryResultCachedDocument(
