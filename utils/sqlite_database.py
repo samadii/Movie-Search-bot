@@ -150,26 +150,26 @@ class Poster:
 def _where_from_query(query):
     clauses = []
     values = []
-    if "$or" in query:
-        alternatives = []
-        for item in query["$or"]:
-            for key, pattern in item.items():
-                alternatives.append("{} REGEXP ?".format(key))
-                values.append(pattern.pattern if hasattr(pattern, "pattern") else str(pattern))
-        clauses.append("(" + " OR ".join(alternatives) + ")")
-    else:
-        for key, value in query.items():
-            if key == "$and":
-                for item in value:
-                    for subkey, subvalue in item.items():
-                        clauses.append("{} = ?".format(subkey))
-                        values.append(subvalue)
-            elif hasattr(value, "search"):
-                clauses.append("{} REGEXP ?".format(key))
+
+    def condition(item):
+        parts = []
+        for key, value in item.items():
+            if hasattr(value, "search"):
+                parts.append("{} REGEXP ?".format(key))
                 values.append(value.pattern)
             else:
-                clauses.append("{} = ?".format(key))
+                parts.append("{} = ?".format(key))
                 values.append(value)
+        return " AND ".join(parts) if parts else "1=1"
+
+    for key, value in query.items():
+        if key == "$or":
+            clauses.append("(" + " OR ".join(condition(item) for item in value) + ")")
+        elif key == "$and":
+            clauses.append("(" + " AND ".join(condition(item) for item in value) + ")")
+        else:
+            clauses.append(condition({key: value}))
+
     return (" AND ".join(clauses) if clauses else "1=1"), values
 
 
@@ -187,7 +187,7 @@ def _media_from_row(row):
 
 async def save_poster(imdb_id, title, year, url):
     try:
-        data = Poster(imdb_id=imdb_id, title=title, year=int(year), poster=url)
+        data = Poster(imdb_id=imdb_id, title=title, year=int(year) if year else None, poster=url)
         await data.commit()
     except (TypeError, ValueError):
         logger.exception("Error occurred while saving poster in database")
@@ -263,7 +263,7 @@ async def get_search_results(query, file_type=None, max_results=10, offset=0):
             values + [int(max_results), int(offset)],
         ).fetchall()
     next_offset = offset + max_results
-    if next_offset >= total:
+    if next_offset > total:
         next_offset = ""
     return [_media_from_row(row) for row in rows], next_offset
 
