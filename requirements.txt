@@ -6,6 +6,6 @@ marshmallow==3.14.1
 umongo==3.0.1
 pyromod==1.4
 static-ffmpeg
+https://github.com/platelminto/parse-torrent-title/archive/master.zip
 requests
-parse-torrent-name
 hachoir
