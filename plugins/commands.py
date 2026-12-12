@@ -1,10 +1,11 @@
 import os
+import asyncio
 import logging
 from pyrogram import Client, filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from info import START_MSG, CHANNELS, ADMINS, AUTH_CHANNEL, CUSTOM_FILE_CAPTION
-from utils import Media, get_file_details
-from pyrogram.errors import UserNotParticipant
+from utils import Media, get_file_details, unpack_new_file_id, add_user, get_all_users
+from pyrogram.errors import UserNotParticipant, FloodWait
 logger = logging.getLogger(__name__)
 from helper_funcs.display_progress import progress_for_pyrogram
 from helper_funcs.help_Nekmo_ffmpeg import take_screen_shot
@@ -25,6 +26,7 @@ class Translation(object):
 
 @Client.on_message(filters.command("start"))
 async def start(bot, cmd):
+    await add_user(cmd.from_user.id)
     usr_cmdall1 = cmd.text
     if usr_cmdall1.startswith("/start subinps"):
         if AUTH_CHANNEL:
@@ -196,12 +198,16 @@ async def delete(bot, message):
         await msg.edit('This is not supported file format')
         return
 
-    result = await Media.collection.delete_one({
-        'file_name': media.file_name,
-        'file_size': media.file_size,
-        'file_type': media.file_type,
-        'mime_type': media.mime_type
-    })
+    # Prefer the stored Telegram file id; fall back to the legacy metadata match.
+    file_id, _ = unpack_new_file_id(media.file_id)
+    result = await Media.collection.delete_one({'_id': file_id})
+    if not result.deleted_count:
+        result = await Media.collection.delete_one({
+            'file_name': media.file_name,
+            'file_size': media.file_size,
+            'file_type': media.file_type,
+            'mime_type': media.mime_type
+        })
     if result.deleted_count:
         await msg.edit('File is successfully deleted from database')
     else:
@@ -304,3 +310,30 @@ async def generatescreenshots(bot, update):
             text=Translation.REPLY_TO_DOC_FOR_SCSS,
             reply_to_message_id=update.message_id
         ) 
+
+
+@Client.on_message(filters.command('broadcast') & filters.user(ADMINS))
+async def broadcast(bot, message):
+    """Send the replied message to every user who started the bot"""
+    reply = message.reply_to_message
+    if not reply:
+        await message.reply('Reply to a message with /broadcast to send it to all users', quote=True)
+        return
+
+    msg = await message.reply("Broadcasting...⏳", quote=True)
+    users = await get_all_users()
+    done = failed = 0
+    for user_id in users:
+        try:
+            await reply.copy(user_id)
+            done += 1
+        except FloodWait as e:
+            await asyncio.sleep(e.value)
+            try:
+                await reply.copy(user_id)
+                done += 1
+            except Exception:
+                failed += 1
+        except Exception:
+            failed += 1
+    await msg.edit(f'Broadcast finished\\n\\nTotal users: {len(users)}\\nSent: {done}\\nFailed: {failed}')
