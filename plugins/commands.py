@@ -181,11 +181,11 @@ async def log_file(bot, message):
 async def delete(bot, message):
     """Delete file from database"""
     reply = message.reply_to_message
-    if reply and reply.media:
-        msg = await message.reply("Processing...⏳", quote=True)
-    else:
+    if not (reply and reply.media):
         await message.reply('Reply to file with /delete which you want to delete', quote=True)
         return
+
+    msg = await message.reply("Processing...⏳", quote=True)
 
     for file_type in ("document", "video", "audio"):
         media = getattr(reply, file_type, None)
@@ -198,6 +198,7 @@ async def delete(bot, message):
     result = await Media.collection.delete_one({
         'file_name': media.file_name,
         'file_size': media.file_size,
+        'file_type': media.file_type,
         'mime_type': media.mime_type
     })
     if result.deleted_count:
