@@ -28,7 +28,7 @@ AUTH_GROUPS = [int(admin) for admin in environ.get("AUTH_GROUPS", "").split()]
 DATABASE_URI = environ.get('DATABASE_URI', '').strip() or None
 DATABASE_NAME = environ.get('DATABASE_NAME', 'MovieSearch')
 COLLECTION_NAME = environ.get('COLLECTION_NAME', 'Telegram_files')
-DB_PATH = environ.get('DB_PATH', 'data/movie_search.sqlite3')
+DB_PATH = environ.get('DB_PATH') or 'data/movie_search.sqlite3'
 
 # Messages
 default_start_msg = """
