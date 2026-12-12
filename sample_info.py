@@ -9,6 +9,7 @@ USERBOT_STRING_SESSION = ''
 # Bot settings
 CACHE_TIME = 300
 USE_CAPTION_FILTER = False
+SEARCH_MEDIA_TYPE = 'video'  # video (includes documents), audio, document, or all
 
 # Admins, Channels & Users
 ADMINS = [12345789, 'admin123', 98765432]
