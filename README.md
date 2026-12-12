@@ -44,6 +44,7 @@ Check [`sample_info.py`](sample_info.py) before editing [`info.py`](info.py) fil
 * `DATABASE_URI` (optional): [MongoDB](https://www.mongodb.com) connection URI. When set, MongoDB is used.
 * `DATABASE_NAME` (optional): MongoDB database name. Defaults to `MovieSearch`.
 * `DB_PATH` (optional): SQLite database file path. Defaults to `data/movie_search.sqlite3`. SQLite is selected automatically when `DATABASE_URI` is not set.
+* `SEARCH_MEDIA_TYPE` (optional): Controls which media types are indexed and shown in search results. Defaults to `video` (Telegram videos and documents). Supported values: `video`, `audio`, `document`, `all`.
 
 ### Optional Variables
 * `OMDB_API_KEY`: OMBD_API_KEY to generate imdb poster for filter results.Get it from [omdbapi.com](http://www.omdbapi.com/apikey.aspx)
@@ -53,6 +54,7 @@ Example: `<b>Join [XTZ Bots](https://t.me/subin_works) for more useful bots</b>\
 * `COLLECTION_NAME`: Name of the collections. Defaults to Telegram_files. If you going to use same database, then use different collection name for each bot
 * `CACHE_TIME`: The maximum amount of time in seconds that the result of the inline query may be cached on the server
 * `USE_CAPTION_FILTER`: Whether bot should use captions to improve search results. (True/False)
+* `SEARCH_MEDIA_TYPE`: `video` (default; includes videos and documents), `audio`, `document`, or `all`. This setting also controls which media are collected by channel handlers and both indexers.
 * `AUTH_USERS`: Username or ID of users to give access of inline search. Separate multiple users by space. Leave it empty if you don't want to restrict bot usage.
 * `AUTH_CHANNEL`: ID of channel. Without subscribing this channel users cannot use bot.
 * `START_MSG`: Welcome message for start command.
