@@ -11,7 +11,7 @@ import json
 from pyrogram.errors import UserNotParticipant
 
 from .helpers import unpack_new_file_id
-from info import DB_PATH, USE_CAPTION_FILTER, AUTH_CHANNEL, API_KEY
+from info import DB_PATH, USE_CAPTION_FILTER, AUTH_CHANNEL, API_KEY, SEARCH_FILE_TYPES
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -230,8 +230,12 @@ async def _search_media(regex, file_type=None, max_results=None, offset=0, capti
         values.append(regex.pattern)
     clauses[0] += ")"
     if file_type:
-        clauses.append("file_type = ?")
-        values.append(file_type)
+        if isinstance(file_type, (list, tuple, set)):
+            clauses.append("file_type IN ({})".format(','.join('?' for _ in file_type)))
+            values.extend(file_type)
+        else:
+            clauses.append("file_type = ?")
+            values.append(file_type)
     sql = "SELECT * FROM media WHERE " + " AND ".join(clauses) + " ORDER BY rowid DESC"
     if max_results is not None:
         sql += " LIMIT ? OFFSET ?"
@@ -258,9 +262,11 @@ async def get_search_results(query, file_type=None, max_results=10, offset=0):
         where += " OR caption REGEXP ?"
         values.append(regex.pattern)
     where += ")"
-    if file_type:
-        where += " AND file_type = ?"
-        values.append(file_type)
+    allowed_types = [file_type] if file_type else list(SEARCH_FILE_TYPES)
+    if file_type and file_type not in SEARCH_FILE_TYPES:
+        return [], ''
+    where += " AND file_type IN ({})".format(','.join('?' for _ in allowed_types))
+    values.extend(allowed_types)
     with _connection() as connection:
         total = connection.execute("SELECT COUNT(*) FROM media WHERE " + where, values).fetchone()[0]
         rows = connection.execute(
@@ -285,7 +291,7 @@ async def get_filter_results(query):
         regex = re.compile(raw_pattern, flags=re.IGNORECASE)
     except re.error:
         return []
-    return await _search_media(regex)
+    return await _search_media(regex, file_type=list(SEARCH_FILE_TYPES))
 
 
 async def get_file_details(query):
