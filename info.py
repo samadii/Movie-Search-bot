@@ -12,7 +12,18 @@ USERBOT_STRING_SESSION = environ.get('USERBOT_STRING_SESSION', '')
 
 # Bot settings
 CACHE_TIME = int(environ.get('CACHE_TIME', 300))
-USE_CAPTION_FILTER = bool(environ.get('USE_CAPTION_FILTER', False))
+USE_CAPTION_FILTER = environ.get('USE_CAPTION_FILTER', 'False').strip().lower() in ('1', 'true', 'yes', 'on')
+
+# Allowed media types: video (videos + documents), audio, document, or all.
+SEARCH_MEDIA_TYPE = environ.get('SEARCH_MEDIA_TYPE', 'video').strip().lower()
+if SEARCH_MEDIA_TYPE not in ('video', 'audio', 'document', 'all'):
+    raise ValueError('SEARCH_MEDIA_TYPE must be one of: video, audio, document, all')
+SEARCH_FILE_TYPES = {
+    'video': ('video', 'document'),
+    'audio': ('audio',),
+    'document': ('document',),
+    'all': ('video', 'document', 'audio'),
+}[SEARCH_MEDIA_TYPE]
 
 # Admins, Channels & Users
 ADMINS = [int(admin) if id_pattern.search(admin) else admin for admin in environ['ADMINS'].split()]
