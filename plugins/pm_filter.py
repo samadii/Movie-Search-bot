@@ -19,7 +19,6 @@ async def filter(client, message):
                 await client.send_message(
                     chat_id=message.from_user.id,
                     text="Sorry Sir, You are Banned to use me.",
-                    parse_mode="markdown",
                     disable_web_page_preview=True
                 )
                 return
@@ -33,15 +32,13 @@ async def filter(client, message):
                             InlineKeyboardButton("🤖 Join Updates Channel", url=invite_link.invite_link)
                         ]
                     ]
-                ),
-                parse_mode="markdown"
+                )
             )
             return
         except Exception:
             await client.send_message(
                 chat_id=message.from_user.id,
                 text="Something went Wrong.",
-                parse_mode="markdown",
                 disable_web_page_preview=True
             )
             return
