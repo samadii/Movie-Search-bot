@@ -203,23 +203,27 @@ async def save_poster(imdb_id, title, year, url):
 async def save_file(media):
     """Save file in SQLite database."""
     file_id, file_ref = unpack_new_file_id(media.file_id)
+    file_name = media.file_name or "unnamed_{}".format(file_id)
     try:
         file = Media(
             file_id=file_id,
             file_ref=file_ref,
-            file_name=media.file_name,
+            file_name=file_name,
             file_size=media.file_size,
             file_type=media.file_type,
             mime_type=media.mime_type,
             caption=media.caption.html if media.caption else None,
         )
         await file.commit()
-    except sqlite3.IntegrityError:
-        logger.warning("%s is already saved in database", media.file_name)
+    except sqlite3.IntegrityError as e:
+        if "UNIQUE constraint failed: media.file_id" in str(e):
+            logger.warning("%s is already saved in database", file_name)
+        else:
+            logger.exception("Database integrity error while saving %s", file_name)
     except Exception:
-        logger.exception("Error occurred while saving file in database")
+        logger.exception("Error occurred while saving file %s", file_name)
     else:
-        logger.info("%s is saved in database", media.file_name)
+        logger.info("%s is saved in database", file_name)
 
 
 async def _search_media(regex, file_type=None, max_results=None, offset=0, caption=False):
