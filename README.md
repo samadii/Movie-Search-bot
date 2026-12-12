@@ -41,8 +41,9 @@ Check [`sample_info.py`](sample_info.py) before editing [`info.py`](info.py) fil
 * `API_HASH`: Get this value from [telegram.org](https://my.telegram.org/apps)
 * `CHANNELS`: Username or ID of channel or group. Separate multiple IDs by space
 * `ADMINS`: Username or ID of Admin. Separate multiple Admins by space
-* `DATABASE_URI`: [mongoDB](https://www.mongodb.com) URI. Get this value from [mongoDB](https://www.mongodb.com). For more help watch this [video](https://youtu.be/dsuTn4qV2GA)
-* `DATABASE_NAME`: Name of the database in [mongoDB](https://www.mongodb.com). For more help watch this [video](https://youtu.be/dsuTn4qV2GA)
+* `DATABASE_URI` (optional): [MongoDB](https://www.mongodb.com) connection URI. When set, MongoDB is used.
+* `DATABASE_NAME` (optional): MongoDB database name. Defaults to `MovieSearch`.
+* `DB_PATH` (optional): SQLite database file path. Defaults to `data/movie_search.sqlite3`. SQLite is selected automatically when `DATABASE_URI` is not set.
 
 ### Optional Variables
 * `OMDB_API_KEY`: OMBD_API_KEY to generate imdb poster for filter results.Get it from [omdbapi.com](http://www.omdbapi.com/apikey.aspx)
@@ -57,6 +58,22 @@ Example: `<b>Join [XTZ Bots](https://t.me/subin_works) for more useful bots</b>\
 * `START_MSG`: Welcome message for start command.
 * `USERBOT_STRING_SESSION`: Optional Telegram user session string for indexing older channel messages.
 
+
+
+## Database backends
+
+The bot supports both MongoDB and SQLite:
+
+- If `DATABASE_URI` is configured, the existing MongoDB backend is used.
+- If `DATABASE_URI` is missing or empty, the bot automatically uses SQLite3.
+- `DATABASE_NAME` and `COLLECTION_NAME` apply to MongoDB.
+- `DB_PATH` selects the SQLite database file and defaults to `data/movie_search.sqlite3`.
+
+SQLite is included with Python, so it does not require an additional package. The SQLite database and its tables are created automatically on startup. Files, cached posters, and users used by `/broadcast` are stored in the selected database.
+
+**Persistence is important:** on Railway or another ephemeral host, attach a persistent volume and set `DB_PATH` to a file inside that volume (for example, `/data/movie_search.sqlite3`). Without a persistent volume, the SQLite database can be lost when the host replaces the container.
+
+To keep using MongoDB, continue setting `DATABASE_URI` and `DATABASE_NAME` as before. No migration is performed automatically between MongoDB and SQLite; each backend keeps its own data.
 
 ## Optional Userbot Indexing
 
