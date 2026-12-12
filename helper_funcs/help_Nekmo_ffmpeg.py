@@ -1,3 +1,7 @@
+import static_ffmpeg
+
+static_ffmpeg.add_paths()
+
 import logging
 logging.basicConfig(level=logging.DEBUG,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
