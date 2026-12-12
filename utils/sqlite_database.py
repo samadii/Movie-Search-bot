@@ -1,10 +1,9 @@
 """SQLite backend for Movie Search Bot. Uses only Python's standard library."""
 import logging
-import os
 import re
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
-from types import SimpleNamespace
 
 import PTN
 import requests
@@ -32,8 +31,21 @@ def _connect():
     return connection
 
 
+@contextmanager
+def _connection():
+    connection = _connect()
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
 def _initialize():
-    with _connect() as connection:
+    with _connection() as connection:
         connection.execute("PRAGMA journal_mode=WAL")
         connection.execute("""
             CREATE TABLE IF NOT EXISTS media (
@@ -79,7 +91,7 @@ class _MediaCollection:
             fields = ("file_name", "file_size", "file_type", "mime_type")
             where = " AND ".join("{} IS ?".format(field) for field in fields)
             values = tuple(query.get(field) for field in fields)
-        with _connect() as connection:
+        with _connection() as connection:
             cursor = connection.execute("DELETE FROM media WHERE " + where, values)
             return _DeleteResult(cursor.rowcount)
 
@@ -99,7 +111,7 @@ class Media:
         self.caption = caption
 
     async def commit(self):
-        with _connect() as connection:
+        with _connection() as connection:
             connection.execute("""
                 INSERT INTO media
                     (file_id, file_ref, file_name, file_size, file_type, mime_type, caption)
@@ -109,7 +121,7 @@ class Media:
 
     @classmethod
     async def count_documents(cls, query=None):
-        with _connect() as connection:
+        with _connection() as connection:
             if not query:
                 row = connection.execute("SELECT COUNT(*) FROM media").fetchone()
             else:
@@ -128,7 +140,7 @@ class Poster:
         self.poster = poster
 
     async def commit(self):
-        with _connect() as connection:
+        with _connection() as connection:
             connection.execute("""
                 INSERT OR IGNORE INTO posters (imdb_id, title, poster, year)
                 VALUES (?, ?, ?, ?)
@@ -219,7 +231,7 @@ async def _search_media(regex, file_type=None, max_results=None, offset=0, capti
     if max_results is not None:
         sql += " LIMIT ? OFFSET ?"
         values.extend((int(max_results), int(offset)))
-    with _connect() as connection:
+    with _connection() as connection:
         return [_media_from_row(row) for row in connection.execute(sql, values).fetchall()]
 
 
@@ -244,7 +256,7 @@ async def get_search_results(query, file_type=None, max_results=10, offset=0):
     if file_type:
         where += " AND file_type = ?"
         values.append(file_type)
-    with _connect() as connection:
+    with _connection() as connection:
         total = connection.execute("SELECT COUNT(*) FROM media WHERE " + where, values).fetchone()[0]
         rows = connection.execute(
             "SELECT * FROM media WHERE " + where + " ORDER BY rowid DESC LIMIT ? OFFSET ?",
@@ -272,7 +284,7 @@ async def get_filter_results(query):
 
 
 async def get_file_details(query):
-    with _connect() as connection:
+    with _connection() as connection:
         rows = connection.execute(
             "SELECT * FROM media WHERE file_id = ? LIMIT 1", (query,)
         ).fetchall()
@@ -300,7 +312,7 @@ async def get_poster(movie):
         year = int(year) if year else None
     except (TypeError, ValueError):
         year = None
-    with _connect() as connection:
+    with _connection() as connection:
         if year:
             row = connection.execute(
                 "SELECT poster FROM posters WHERE title = ? AND year = ? LIMIT 1",
@@ -344,12 +356,12 @@ async def get_all(results):
 
 
 async def add_user(user_id):
-    with _connect() as connection:
+    with _connection() as connection:
         connection.execute("INSERT OR IGNORE INTO users (user_id) VALUES (?)", (int(user_id),))
 
 
 async def get_all_users():
-    with _connect() as connection:
+    with _connection() as connection:
         return [row["user_id"] for row in connection.execute(
             "SELECT user_id FROM users ORDER BY user_id"
         ).fetchall()]
