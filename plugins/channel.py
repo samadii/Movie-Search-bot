@@ -1,14 +1,21 @@
 from pyrogram import Client, filters
 from utils import save_file
-from info import CHANNELS
+from info import CHANNELS, SEARCH_FILE_TYPES
 
-media_filter = filters.document | filters.video | filters.audio
+media_filters = {
+    'document': filters.document,
+    'video': filters.video,
+    'audio': filters.audio,
+}
+media_filter = filters.create(lambda _, message: any(
+    getattr(message, file_type, None) is not None for file_type in SEARCH_FILE_TYPES
+))
 
 
 @Client.on_message(filters.chat(CHANNELS) & media_filter)
 async def media(bot, message):
     """Media Handler"""
-    for file_type in ("document", "video", "audio"):
+    for file_type in SEARCH_FILE_TYPES:
         media = getattr(message, file_type, None)
         if media is not None:
             break
