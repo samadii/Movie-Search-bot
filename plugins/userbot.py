@@ -18,7 +18,7 @@ async def index_files(bot, message):
     if not USERBOT_STRING_SESSION:
         await message.reply('Set `USERBOT_STRING_SESSION` in info.py file or in environment variables.')
     elif len(message.command) == 1:
-        await message.reply('Please specify channel username or id in command.\\n\\nExample: `/index -10012345678`')
+        await message.reply('Please specify channel username or id in command.\n\nExample: `/index -10012345678`')
     elif lock.locked():
         await message.reply('Wait until previous process complete.')
     else:
