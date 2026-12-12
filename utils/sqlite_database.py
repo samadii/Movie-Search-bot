@@ -262,8 +262,9 @@ async def get_search_results(query, file_type=None, max_results=10, offset=0):
         where += " OR caption REGEXP ?"
         values.append(regex.pattern)
     where += ")"
-    allowed_types = [file_type] if file_type else list(SEARCH_FILE_TYPES)
-    if file_type and file_type not in SEARCH_FILE_TYPES:
+    requested_types = ('video', 'document') if file_type == 'video' else (file_type,) if file_type else SEARCH_FILE_TYPES
+    allowed_types = [media_type for media_type in requested_types if media_type in SEARCH_FILE_TYPES]
+    if not allowed_types:
         return [], ''
     where += " AND file_type IN ({})".format(','.join('?' for _ in allowed_types))
     values.extend(allowed_types)
