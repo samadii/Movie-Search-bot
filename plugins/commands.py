@@ -37,7 +37,6 @@ async def start(bot, cmd):
                     await bot.send_message(
                         chat_id=cmd.from_user.id,
                         text="Sorry Sir, You are Banned to use me.",
-                        parse_mode="markdown",
                         disable_web_page_preview=True
                     )
                     return
@@ -55,15 +54,13 @@ async def start(bot, cmd):
                                 InlineKeyboardButton(" 🔄 Try Again", callback_data=f"checksub#{file_id}")
                             ]
                         ]
-                    ),
-                    parse_mode="markdown"
+                    )
                 )
                 return
             except Exception:
                 await bot.send_message(
                     chat_id=cmd.from_user.id,
                     text="Something went Wrong.",
-                    parse_mode="markdown",
                     disable_web_page_preview=True
                 )
                 return
@@ -112,7 +109,6 @@ async def start(bot, cmd):
     else:
         await cmd.reply_text(
             START_MSG,
-            parse_mode="markdown",
             disable_web_page_preview=True,
             reply_markup=InlineKeyboardMarkup(
                 [
